@@ -1,17 +1,62 @@
+"use client";
 import Image from "next/image";
+import { UserButton, useUser } from "@stackframe/stack";
 
 export default function Home() {
+  const user = useUser();
+  const loggedIn = user !== null;
+
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
+      {/* User authentication status and button */}
+      <div className="absolute top-4 right-4">
+        <UserButton />
+      </div>
+      
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
+        <div className="text-center">
+          <Image
+            className="dark:invert mx-auto"
+            src="/next.svg"
+            alt="Next.js logo"
+            width={180}
+            height={38}
+            priority
+          />
+          <p className="mt-4 text-lg font-semibold">
+            Authentication Status: {loggedIn ? "Logged In" : "Not Logged In"}
+          </p>
+        </div>
+        
+        {!loggedIn && (
+          <div className="text-center">
+            <p className="mb-4">Get started by signing in or creating an account:</p>
+            <div className="flex gap-4 justify-center">
+              <a
+                href="/handler/signin"
+                className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-blue-600 text-white gap-2 hover:bg-blue-700 font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+              >
+                Sign In
+              </a>
+              <a
+                href="/handler/signup"
+                className="rounded-full border border-solid border-blue-600 text-blue-600 transition-colors flex items-center justify-center hover:bg-blue-600 hover:text-white font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
+              >
+                Sign Up
+              </a>
+            </div>
+          </div>
+        )}
+
+        {loggedIn && (
+          <div className="text-center">
+            <p className="mb-4">Welcome! You are successfully authenticated.</p>
+            <p className="text-sm text-gray-600">
+              User ID: {user?.id}
+            </p>
+          </div>
+        )}
+
         <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
           <li className="mb-2 tracking-[-.01em]">
             Get started by editing{" "}
