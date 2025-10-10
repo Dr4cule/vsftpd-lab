@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-<<<<<<< HEAD
 import { StackProvider, StackTheme } from "@stackframe/stack";
 import { stackClientApp } from "../stack/client";
-=======
->>>>>>> f199fa06e93ff4632aadf0b3f0ca39d6ffeed9f0
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -31,15 +28,9 @@ export default function RootLayout({
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-<<<<<<< HEAD
       ><StackProvider app={stackClientApp}><StackTheme>
         {children}
       </StackTheme></StackProvider></body>
-=======
-      >
-        {children}
-      </body>
->>>>>>> f199fa06e93ff4632aadf0b3f0ca39d6ffeed9f0
     </html>
   );
 }
