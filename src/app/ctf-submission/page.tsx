@@ -7,7 +7,7 @@ export default function CTFSubmissionPage() {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [flag, setFlag] = useState("");
   
-  // OPTIONAL: comment if you want question selection dropdown
+  // OPTIONAL: comment if you don't want question selection dropdown
   const [selectedQuestion, setSelectedQuestion] = useState("");
   const questions = [
     { id: "q1", name: "Challenge 1: SQL Injection" },
@@ -28,7 +28,7 @@ export default function CTFSubmissionPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           flag: flag,
-          // If using question dropdown, comment below:
+          // If not using question dropdown, comment below:
           questionId: selectedQuestion 
         }),
       });
@@ -76,7 +76,7 @@ export default function CTFSubmissionPage() {
           <form onSubmit={handleSubmitFlag} className="space-y-6">
             <h2 className="text-2xl font-bold mb-6">→ SUBMIT_YOUR_FLAG</h2>
 
-            {/* OPTIONAL: Question Selector (comment if needed) */}
+            {/* OPTIONAL: Question Selector (comment if not needed) */}
             {
             <div>
               <label className="block mb-2 text-cyan-400">SELECT_CHALLENGE:</label>
