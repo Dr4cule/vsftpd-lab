@@ -1,3 +1,39 @@
+// import type { Metadata } from "next";
+// import { StackProvider, StackTheme } from "@stackframe/stack";
+// import { stackClientApp } from "../stack/client";
+// import { Space_Grotesk } from "next/font/google";
+
+// const spaceGrotesk = Space_Grotesk({
+//   variable: "--font-space-grotesk",
+//   subsets: ["latin"],
+//   display: "swap",
+// });
+
+// export const metadata: Metadata = {
+//   title: "CyberLearn Dashboard",
+//   description: "Hands-on cybersecurity challenges and learning platform",
+// };
+
+// export default function RootLayout({
+//   children,
+// }: Readonly<{
+//   children: React.ReactNode;
+// }>) {
+//   return (
+//     <html lang="en" className="dark">
+//       <body
+//         suppressHydrationWarning={true}
+//         className={`${spaceGrotesk.variable} bg-background-dark font-display text-slate-200 antialiased`}
+//       >
+//         <StackProvider app={stackClientApp}>
+//           <StackTheme>
+//             {children}
+//           </StackTheme>
+//         </StackProvider>
+//       </body>
+//     </html>
+//   );
+// }
 import type { Metadata } from "next";
 import { StackProvider, StackTheme } from "@stackframe/stack";
 import { stackClientApp } from "../stack/client";

@@ -1,0 +1,71 @@
+'use client';
+
+import { useState } from 'react';
+import { Search, Bell } from 'lucide-react';
+import { UserButton } from '@stackframe/stack';
+
+interface HeaderProps {
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+}
+
+export function Header({ searchQuery, onSearchChange }: HeaderProps) {
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Search is handled in real-time via onSearchChange
+  };
+
+  return (
+    <header className="bg-black border-b border-gray-800">
+      <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-12">
+            <div className="flex items-center gap-3">
+              <div className="flex flex-col gap-0.5">
+                <div className="w-8 h-1 bg-red-600 rounded"></div>
+                <div className="w-8 h-1 bg-red-600 rounded"></div>
+                <div className="w-8 h-1 bg-red-600 rounded"></div>
+              </div>
+              <span className="text-white text-xl font-semibold">CyberLearn</span>
+            </div>
+
+            <nav className="flex items-center gap-8">
+              <a href="/dashboard" className="text-white hover:text-gray-300 transition-colors">Dashboard</a>
+              <a href="#" className="text-white hover:text-gray-300 transition-colors">Courses</a>
+              <a href="#" className="text-white hover:text-gray-300 transition-colors">Challenges</a>
+              <a href="#" className="text-white hover:text-gray-300 transition-colors">Community</a>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <form onSubmit={handleSearch} className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search challenges..."
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                className="bg-gray-900 text-white border border-gray-700 rounded-lg pl-12 pr-4 py-2.5 w-64 focus:outline-none focus:border-gray-600 transition-colors"
+              />
+            </form>
+
+            <button 
+              className="p-2.5 hover:bg-gray-900 rounded-lg transition-colors relative group"
+              title="Notifications"
+            >
+              <Bell className="w-5 h-5 text-white" />
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-600 rounded-full text-xs flex items-center justify-center text-white">
+                3
+              </span>
+            </button>
+
+            {/* Stack UserButton with proper user menu functionality */}
+            <div className="flex items-center">
+              <UserButton />
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
