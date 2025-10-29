@@ -10,9 +10,9 @@ export default function CTFSubmissionPage() {
   const [mounted, setMounted] = useState(false); // Track client mount
 
   const questions = [
-    { id: "q1", name: "Challenge 1: SQL Injection" },
-    { id: "q2", name: "Challenge 2: XSS Attack" },
-    { id: "q3", name: "Challenge 3: Buffer Overflow" },
+    { id: "csrf", name: "CSRF Challenge" },
+    { id: "xss", name: "XSS Challenge" },
+    { id: "metasploit", name: "Metasploit Challenge" },
   ];
 
   // Mark as mounted on client
@@ -117,9 +117,10 @@ export default function CTFSubmissionPage() {
             </button>
 
             <div className="mt-6 p-4 border border-cyan-400/30 bg-cyan-400/5">
+              {/* USER_CREDENTIALS_DISABLED_TEMPORARILY
+                  ROLLBACK_INSTRUCTIONS: Replace guest mode with real user values once auth restored. */}
               <p className="text-cyan-400 text-sm">
-                <span className="font-bold">ℹ INFO:</span> Your email is automatically detected from your login session. 
-                The encryption key is managed by the system based on the challenge context.
+                <span className="font-bold">ℹ INFO:</span> Auth temporarily disabled — using guest mode. No user email required.
               </p>
             </div>
           </form>

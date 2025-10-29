@@ -1,8 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Bell } from 'lucide-react';
-import { UserButton } from '@stackframe/stack';
+import { Search, Bell, LogOut } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+/* AUTH_DISABLED_TEMPORARILY (Supabase/StackAuth)
+   REASON: Temporarily disabling remote auth for local testing.
+   ROLLBACK_INSTRUCTIONS:
+     - Remove surrounding comment markers on UserButton import and JSX usage.
+     - Restore env vars and provider wrappers.
+*/
+// import { UserButton } from '@stackframe/stack';
 
 interface HeaderProps {
   searchQuery: string;
@@ -10,9 +17,25 @@ interface HeaderProps {
 }
 
 export function Header({ searchQuery, onSearchChange }: HeaderProps) {
+  const router = useRouter();
+  
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     // Search is handled in real-time via onSearchChange
+  };
+
+  const handleLogout = async () => {
+    try {
+      const res = await fetch('/api/auth/logout', {
+        method: 'POST'
+      });
+      if (res.ok) {
+        // The server will handle redirecting to login
+        router.replace('/login');
+      }
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
   };
 
   return (
@@ -20,14 +43,14 @@ export function Header({ searchQuery, onSearchChange }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-12">
-            <div className="flex items-center gap-3">
+            <a href="/landing" aria-label="Go to landing page" className="flex items-center gap-3">
               <div className="flex flex-col gap-0.5">
                 <div className="w-8 h-1 bg-red-600 rounded"></div>
                 <div className="w-8 h-1 bg-red-600 rounded"></div>
                 <div className="w-8 h-1 bg-red-600 rounded"></div>
               </div>
-              <span className="text-white text-xl font-semibold">CyberLearn</span>
-            </div>
+              <span className="text-white text-xl font-semibold">Letushack</span>
+            </a>
 
             <nav className="flex items-center gap-8">
               <a href="/dashboard" className="text-white hover:text-gray-300 transition-colors">Dashboard</a>
@@ -59,10 +82,21 @@ export function Header({ searchQuery, onSearchChange }: HeaderProps) {
               </span>
             </button>
 
-            {/* Stack UserButton with proper user menu functionality */}
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-4 py-2 text-white hover:bg-gray-900 rounded-lg transition-colors"
+              title="Logout"
+            >
+              <LogOut className="w-5 h-5" />
+              <span>Logout</span>
+            </button>
+
+            {/* AUTH_DISABLED_TEMPORARILY: User menu hidden in guest mode. ROLLBACK: Uncomment UserButton below. */}
+            {/**
             <div className="flex items-center">
               <UserButton />
             </div>
+            */}
           </div>
         </div>
       </div>

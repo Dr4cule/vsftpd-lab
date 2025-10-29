@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useUser } from '@stackframe/stack';
 import { useRouter } from 'next/navigation';
 import { Header } from './components/Header';
 import { CategoryFilter } from './components/CategoryFilter';
@@ -9,29 +8,38 @@ import { ChallengeCard } from './components/ChallengeCard';
 import { challenges } from './data/challenges';
 import { Category } from './types/challenge';
 
+// AUTH_RESTRICTION_REENABLED
+// Explanation: Dashboard and internal pages now require login.
+// To disable again, comment out the auth checks in this file and middleware.ts.
+
 export default function DashboardPage() {
-  const user = useUser();
   const router = useRouter();
   const [activeCategory, setActiveCategory] = useState<Category>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [user, setUser] = useState<{ roll_number: string } | null>(null);
 
   useEffect(() => {
-    if (user === null) {
-      router.push('/');
+    // Use the auth check endpoint instead of manual cookie parsing
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/check');
+        if (!res.ok) {
+          throw new Error('Authentication check failed');
+        }
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          setUser(data.user);
+        } else {
+          router.replace('/login?from=/dashboard');
+        }
+      } catch (err) {
+        console.error('Auth check error:', err);
+        router.replace('/login?from=/dashboard');
+      }
     }
-  }, [user, router]);
 
-  if (user === null) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-white text-2xl mb-4">🔒</div>
-          <h1 className="text-white text-xl font-semibold mb-2">Access Denied</h1>
-          <p className="text-gray-400">Please sign in to access the dashboard</p>
-        </div>
-      </div>
-    );
-  }
+    checkAuth();
+  }, [router]);
 
   const filteredChallenges = challenges
     .filter(challenge => {
@@ -57,7 +65,7 @@ export default function DashboardPage() {
       <main className="max-w-7xl mx-auto px-6 py-12">
         <div className="mb-12">
           <h1 className="text-white text-4xl font-bold mb-3">
-            Welcome back, {user?.displayName || user?.primaryEmail?.split('@')[0] || 'Cyber Warrior'}
+            Welcome back, {user?.roll_number ?? 'User'}
           </h1>
           <p className="text-gray-400 text-lg">Ready to test your skills in the arena?</p>
         </div>

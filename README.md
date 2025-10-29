@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Letushack (temporary rename from "cyberlearn")
 
-## Getting Started
+/* PROJECT_RENAME: cyberlearn -> Letushack (temporary)
+   ROLLBACK_INSTRUCTIONS: Revert package.json name and any renamed references. */
 
-First, run the development server:
+Temporary local auth mode is enabled:
+
+- Remote auth (StackAuth) is commented out.
+- Local Postgres endpoints: `POST /api/register`, `POST /api/login`.
+- Leaderboard is a placeholder at `/leaderboard`.
+- Root (`/`) loads Dashboard; Landing is at `/landing` (logo links there).
+
+### Getting Started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 to view. Root loads Dashboard directly.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Test Local Auth
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# register
+curl -s -X POST http://localhost:3000/api/register \
+  -H "Content-Type: application/json" \
+  -d '{"roll_number":"r1","password":"pass1234","pin":"1234"}'
 
-## Learn More
+# login
+curl -s -X POST http://localhost:3000/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"roll_number":"r1","password":"pass1234"}'
+```
 
-To learn more about Next.js, take a look at the following resources:
+Environment:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Set `DATABASE_URL` (or `POSTGRES_URL`) to your local Postgres
+- Set `JWT_SECRET_LOCAL` for local token signing
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Rollback helper:
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+bash scripts/restore-auth.sh
+```
