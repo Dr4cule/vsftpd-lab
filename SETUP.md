@@ -13,7 +13,7 @@ This guide will help you set up the Letushack platform locally.
 ## Step 1: Clone the Repository
 
 ```bash
-git clone -b letushack https://github.com/cyberparadigmofficial/basic-website.git
+git clone -b letushack-fixed https://github.com/cyberparadigmofficial/basic-website.git
 cd basic-website
 ```
 
