@@ -55,6 +55,40 @@ async function initializeDatabase() {
       );
     `);
 
+    // Create points table with foreign key reference to users
+    await appPool.query(`
+      CREATE TABLE IF NOT EXISTS points (
+        roll_number VARCHAR(255) PRIMARY KEY REFERENCES users(roll_number) ON DELETE CASCADE,
+        xl1 INT DEFAULT 0,
+        xl2 INT DEFAULT 0,
+        xl3 INT DEFAULT 0,
+        xl4 INT DEFAULT 0,
+        xl5 INT DEFAULT 0,
+        cl1 INT DEFAULT 0,
+        cl2 INT DEFAULT 0,
+        cl3 INT DEFAULT 0,
+        cl4 INT DEFAULT 0,
+        cl5 INT DEFAULT 0
+      );
+    `);
+
+    // Create notifications table
+    await appPool.query(`
+      CREATE TABLE IF NOT EXISTS notifications (
+        id SERIAL PRIMARY KEY,
+        user_roll_number VARCHAR(255) REFERENCES users(roll_number) ON DELETE CASCADE,
+        message TEXT NOT NULL,
+        type VARCHAR(50) DEFAULT 'info',
+        is_read BOOLEAN DEFAULT false,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
+
+    // Create index for faster queries on user notifications
+    await appPool.query(`
+      CREATE INDEX IF NOT EXISTS idx_notifications_user_roll ON notifications(user_roll_number);
+    `);
+
     console.log('✅ Tables created successfully');
     await appPool.end();
   } catch (err) {

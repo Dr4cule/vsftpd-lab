@@ -16,7 +16,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [activeCategory, setActiveCategory] = useState<Category>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [user, setUser] = useState<{ roll_number: string } | null>(null);
+  const [user, setUser] = useState<{ roll_number: string; name?: string } | null>(null);
 
   useEffect(() => {
     // Use the auth check endpoint instead of manual cookie parsing
@@ -65,7 +65,7 @@ export default function DashboardPage() {
       <main className="max-w-7xl mx-auto px-6 py-12">
         <div className="mb-12">
           <h1 className="text-white text-4xl font-bold mb-3">
-            Welcome back, {user?.roll_number ?? 'User'}
+            Welcome back, {user?.name ?? user?.roll_number ?? 'User'}
           </h1>
           <p className="text-gray-400 text-lg">Ready to test your skills in the arena?</p>
         </div>

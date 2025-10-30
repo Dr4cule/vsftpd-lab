@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { rows } = await pool.query(
-      'SELECT id, roll_number, password_hash, ip_address, last_activity, created_at FROM users WHERE roll_number = $1',
+      'SELECT id, roll_number, name, password_hash, ip_address, last_activity, created_at FROM users WHERE roll_number = $1',
       [roll_number]
     );
     if (rows.length === 0) {
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     await pool.query('UPDATE users SET last_activity = NOW(), ip_address = $1 WHERE id = $2', [ip, user.id]);
 
     // Generate JWT token
-    const token = await signToken({ id: user.id, roll_number: user.roll_number });
+    const token = await signToken({ id: user.id, roll_number: user.roll_number, name: user.name });
 
     // K_LOG: signin
     console.log('[LOGIN]', { 

@@ -1,12 +1,15 @@
 {
-  "name": "Letushack",
+  "name": "letushack",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "reset:challenges": "node scripts/reset-challenges.js"
+    "reset:challenges": "node scripts/reset-challenges.js",
+    "seed:leaderboard": "node scripts/seed-leaderboard.js",
+    "init:db": "node scripts/init-db.js",
+    "test:notifications": "node scripts/test-notifications.js"
   },
   "dependencies": {
     "@stackframe/stack": "^2.8.41",

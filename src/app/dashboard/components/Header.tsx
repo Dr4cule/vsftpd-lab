@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Bell, LogOut } from 'lucide-react';
+import { Search, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { NotificationDropdown } from './NotificationDropdown';
 /* AUTH_DISABLED_TEMPORARILY (Supabase/StackAuth)
    REASON: Temporarily disabling remote auth for local testing.
    ROLLBACK_INSTRUCTIONS:
@@ -72,15 +73,7 @@ export function Header({ searchQuery, onSearchChange }: HeaderProps) {
               />
             </form>
 
-            <button 
-              className="p-2.5 hover:bg-gray-900 rounded-lg transition-colors relative group"
-              title="Notifications"
-            >
-              <Bell className="w-5 h-5 text-white" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-600 rounded-full text-xs flex items-center justify-center text-white">
-                3
-              </span>
-            </button>
+            <NotificationDropdown />
 
             <button
               onClick={handleLogout}

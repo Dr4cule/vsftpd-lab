@@ -19,7 +19,8 @@ export async function GET(req: NextRequest) {
     authenticated: true,
     user: {
       id: user.id,
-      roll_number: user.roll_number
+      roll_number: user.roll_number,
+      name: user.name
     }
   });
 }
