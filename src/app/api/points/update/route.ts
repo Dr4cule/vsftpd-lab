@@ -28,8 +28,8 @@ export async function POST(req: NextRequest) {
     const currentPoints = await pool.query(`
       SELECT xl1, xl2, xl3, xl4, xl5, cl1, cl2, cl3, cl4, cl5
       FROM points
-      WHERE roll_number = $1
-    `, [user.roll_number]);
+      WHERE user_id = $1
+    `, [user.user_id]);
 
     const oldTotal = currentPoints.rows[0] 
       ? Object.values(currentPoints.rows[0]).reduce((sum: number, val: any) => sum + (val || 0), 0)
@@ -56,20 +56,20 @@ export async function POST(req: NextRequest) {
       }, { status: 400 });
     }
 
-    updateValues.push(user.roll_number);
+    updateValues.push(user.user_id);
 
     await pool.query(`
       UPDATE points
       SET ${updateFields.join(', ')}
-      WHERE roll_number = $${paramIndex}
+      WHERE user_id = $${paramIndex}
     `, updateValues);
 
     // Get updated points and calculate new total
     const updatedPoints = await pool.query(`
       SELECT xl1, xl2, xl3, xl4, xl5, cl1, cl2, cl3, cl4, cl5
       FROM points
-      WHERE roll_number = $1
-    `, [user.roll_number]);
+      WHERE user_id = $1
+    `, [user.user_id]);
 
     const newTotal = Object.values(updatedPoints.rows[0]).reduce((sum: number, val: any) => sum + (val || 0), 0);
 
@@ -78,13 +78,13 @@ export async function POST(req: NextRequest) {
       SELECT COUNT(*) + 1 as rank
       FROM (
         SELECT 
-          u.roll_number,
+          u.user_id,
           COALESCE(p.xl1, 0) + COALESCE(p.xl2, 0) + COALESCE(p.xl3, 0) + 
           COALESCE(p.xl4, 0) + COALESCE(p.xl5, 0) + COALESCE(p.cl1, 0) + 
           COALESCE(p.cl2, 0) + COALESCE(p.cl3, 0) + COALESCE(p.cl4, 0) + 
           COALESCE(p.cl5, 0) as total_score
         FROM users u
-        LEFT JOIN points p ON u.roll_number = p.roll_number
+        LEFT JOIN points p ON u.user_id = p.user_id
       ) leaderboard
       WHERE total_score > $1
     `, [newTotal]);
@@ -96,12 +96,12 @@ export async function POST(req: NextRequest) {
       const message = `🎉 Your total score increased to ${newTotal}! Your new rank is #${newRank}.`;
       
       await pool.query(`
-        INSERT INTO notifications (user_roll_number, message, type, is_read)
+        INSERT INTO notifications (user_id, message, type, is_read)
         VALUES ($1, $2, $3, false)
-      `, [user.roll_number, message, 'success']);
+      `, [user.user_id, message, 'success']);
 
       console.log('[NOTIFICATION_CREATED]', {
-        user: user.roll_number,
+        user: user.user_id,
         oldTotal,
         newTotal,
         rank: newRank,

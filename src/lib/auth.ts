@@ -13,8 +13,7 @@ const COOKIE_NAME = 'auth_token';
 const JWT_EXPIRES_IN = '24h';
 
 interface AuthUser {
-  id: number;
-  roll_number: string;
+  user_id: string;
   name?: string;
 }
 
@@ -29,8 +28,7 @@ export async function signToken(payload: AuthUser): Promise<string> {
 }
 
 interface JWTPayload {
-  id: number;
-  roll_number: string;
+  user_id: string;
   name?: string;
   [key: string]: unknown;
 }
@@ -40,13 +38,12 @@ export async function verifyToken(token: string): Promise<AuthUser | null> {
     const { payload } = await jwtVerify(token, JWT_SECRET);
     const jwtPayload = payload as JWTPayload;
     
-    if (!jwtPayload.id || !jwtPayload.roll_number) {
+    if (!jwtPayload.user_id) {
       return null;
     }
     
     return {
-      id: jwtPayload.id,
-      roll_number: jwtPayload.roll_number,
+      user_id: jwtPayload.user_id,
       name: jwtPayload.name
     };
   } catch (error) {
@@ -70,7 +67,7 @@ export async function getAuthUser(req: NextRequest): Promise<AuthUser | null> {
   if (user) {
     console.log('[TOKEN_VALIDATED]', {
       at: new Date().toISOString(),
-      userId: user.id
+      userId: user.user_id
     });
   } else {
     console.log('[TOKEN_INVALID]', {

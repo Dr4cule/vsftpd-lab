@@ -18,8 +18,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     authenticated: true,
     user: {
-      id: user.id,
-      roll_number: user.roll_number,
+      user_id: user.user_id,
       name: user.name
     }
   });

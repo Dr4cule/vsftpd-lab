@@ -25,10 +25,10 @@ export async function GET(req: NextRequest) {
     const result = await pool.query(`
       SELECT id, message, type, is_read, created_at
       FROM notifications
-      WHERE user_roll_number = $1
+      WHERE user_id = $1
       ORDER BY created_at DESC
       LIMIT 50
-    `, [user.roll_number]);
+    `, [user.user_id]);
 
     return NextResponse.json({
       success: true,
@@ -64,15 +64,15 @@ export async function POST(req: NextRequest) {
       await pool.query(`
         UPDATE notifications
         SET is_read = true
-        WHERE id = ANY($1) AND user_roll_number = $2
-      `, [notification_ids, user.roll_number]);
+        WHERE id = ANY($1) AND user_id = $2
+      `, [notification_ids, user.user_id]);
     } else {
       // Mark all notifications as read
       await pool.query(`
         UPDATE notifications
         SET is_read = true
-        WHERE user_roll_number = $1 AND is_read = false
-      `, [user.roll_number]);
+        WHERE user_id = $1 AND is_read = false
+      `, [user.user_id]);
     }
 
     return NextResponse.json({

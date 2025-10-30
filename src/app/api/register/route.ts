@@ -19,8 +19,7 @@ const pool = new Pool({
 async function ensureUsersTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
-      id SERIAL PRIMARY KEY,
-      roll_number VARCHAR(255) UNIQUE NOT NULL,
+      user_id VARCHAR(50) PRIMARY KEY,
       password_hash VARCHAR(255) NOT NULL,
       name VARCHAR(255),
       ip_address VARCHAR(255),
@@ -32,7 +31,7 @@ async function ensureUsersTable() {
   // Create points table with foreign key reference to users
   await pool.query(`
     CREATE TABLE IF NOT EXISTS points (
-      roll_number VARCHAR(255) PRIMARY KEY REFERENCES users(roll_number) ON DELETE CASCADE,
+      user_id VARCHAR(50) PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
       xl1 INT DEFAULT 0,
       xl2 INT DEFAULT 0,
       xl3 INT DEFAULT 0,
@@ -50,7 +49,7 @@ async function ensureUsersTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS notifications (
       id SERIAL PRIMARY KEY,
-      user_roll_number VARCHAR(255) REFERENCES users(roll_number) ON DELETE CASCADE,
+      user_id VARCHAR(50) REFERENCES users(user_id) ON DELETE CASCADE,
       message TEXT NOT NULL,
       type VARCHAR(50) DEFAULT 'info',
       is_read BOOLEAN DEFAULT false,
@@ -59,7 +58,7 @@ async function ensureUsersTable() {
   `);
   
   await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_notifications_user_roll ON notifications(user_roll_number);
+    CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id);
   `);
 }
 
@@ -67,9 +66,9 @@ export async function POST(req: NextRequest) {
   try {
     await ensureUsersTable();
     const body = await req.json();
-    const { roll_number, password, name } = body || {};
+    const { user_id, password, name } = body || {};
 
-    if (!roll_number || !password) {
+    if (!user_id || !password) {
       return NextResponse.json({ error: true, message: 'Missing required fields' }, { status: 400 });
     }
 
@@ -79,23 +78,23 @@ export async function POST(req: NextRequest) {
     const ip = (req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()) || req.headers.get('x-real-ip') || '';
 
     const insertRes = await pool.query(
-      `INSERT INTO users (roll_number, password_hash, name, ip_address, last_activity)
+      `INSERT INTO users (user_id, password_hash, name, ip_address, last_activity)
        VALUES ($1, $2, $3, $4, NOW())
-       RETURNING id, roll_number, name, ip_address, last_activity, created_at`,
-      [roll_number, password_hash, name || null, ip]
+       RETURNING user_id, name, ip_address, last_activity, created_at`,
+      [user_id, password_hash, name || null, ip]
     );
 
     const user = insertRes.rows[0];
     
     // Automatically create a points entry for the new user with all values set to 0
     await pool.query(
-      `INSERT INTO points (roll_number, xl1, xl2, xl3, xl4, xl5, cl1, cl2, cl3, cl4, cl5)
+      `INSERT INTO points (user_id, xl1, xl2, xl3, xl4, xl5, cl1, cl2, cl3, cl4, cl5)
        VALUES ($1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-       ON CONFLICT (roll_number) DO NOTHING`,
-      [user.roll_number]
+       ON CONFLICT (user_id) DO NOTHING`,
+      [user.user_id]
     );
     
-    const token = await signToken({ id: user.id, roll_number: user.roll_number, name: user.name });
+    const token = await signToken({ user_id: user.user_id, name: user.name });
 
     // Create response with redirect to dashboard
     const response = NextResponse.redirect(new URL('/dashboard', req.url), {
@@ -107,7 +106,7 @@ export async function POST(req: NextRequest) {
     
     // Log the registration and cookie setting
     console.log('[REGISTER]', { 
-      roll_number, 
+      user_id, 
       ip,
       pointsCreated: true,
       at: new Date().toISOString() 
@@ -119,6 +118,13 @@ export async function POST(req: NextRequest) {
     
     return response;
   } catch (err: any) {
+    console.error('[REGISTER_ERROR]', {
+      error: err?.message,
+      code: err?.code,
+      detail: err?.detail,
+      stack: err?.stack,
+      at: new Date().toISOString()
+    });
     const msg = err?.message || 'Registration failed';
     return NextResponse.json({ error: true, message: msg }, { status: 500 });
   }

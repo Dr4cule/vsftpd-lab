@@ -11,26 +11,26 @@ const pool = new Pool({
 
 export async function GET(req: NextRequest) {
   try {
-    // Query to get leaderboard data by joining users and points tables
+    // Query to get leaderboard data by joining users and lab_scores tables
     const result = await pool.query(`
       SELECT 
-        u.roll_number,
+        u.user_id,
         u.name,
-        COALESCE(p.xl1, 0) + COALESCE(p.xl2, 0) + COALESCE(p.xl3, 0) + 
-        COALESCE(p.xl4, 0) + COALESCE(p.xl5, 0) + COALESCE(p.cl1, 0) + 
-        COALESCE(p.cl2, 0) + COALESCE(p.cl3, 0) + COALESCE(p.cl4, 0) + 
-        COALESCE(p.cl5, 0) as total_score
+        COALESCE(SUM(ls.score), 0) as total_score,
+        COUNT(CASE WHEN ls.solved = TRUE THEN 1 END) as challenges_solved
       FROM users u
-      LEFT JOIN points p ON u.roll_number = p.roll_number
-      ORDER BY total_score DESC, u.name ASC
+      LEFT JOIN lab_scores ls ON u.user_id = ls.user_id
+      GROUP BY u.user_id, u.name
+      ORDER BY total_score DESC, challenges_solved DESC, u.name ASC
     `);
 
     // Add rank to each user (1-based index)
     const leaderboard = result.rows.map((row, index) => ({
       rank: index + 1,
-      roll_number: row.roll_number,
+      user_id: row.user_id,
       name: row.name || 'Anonymous',
-      total_score: parseInt(row.total_score) || 0
+      total_score: parseInt(row.total_score) || 0,
+      challenges_solved: parseInt(row.challenges_solved) || 0
     }));
 
     return NextResponse.json({

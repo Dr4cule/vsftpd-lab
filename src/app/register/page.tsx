@@ -15,7 +15,7 @@ export default function RegisterPage() {
     setLoading(true);
 
     const formData = new FormData(e.currentTarget);
-    const roll_number = formData.get('roll_number') as string;
+    const user_id = formData.get('user_id') as string;
     const password = formData.get('password') as string;
     const confirm_password = formData.get('confirm_password') as string;
     const name = formData.get('name') as string;
@@ -30,7 +30,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roll_number, password, name }),
+        body: JSON.stringify({ user_id, password, name }),
       });
 
       if (res.ok) {
@@ -69,16 +69,16 @@ export default function RegisterPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="roll_number" className="block text-gray-200 mb-1">
-            Roll Number
+          <label htmlFor="user_id" className="block text-gray-200 mb-1">
+            User ID
           </label>
           <input
             type="text"
-            id="roll_number"
-            name="roll_number"
+            id="user_id"
+            name="user_id"
             required
             className="w-full px-4 py-2 rounded bg-zinc-800 text-white border border-zinc-700 focus:border-red-500 focus:outline-none"
-            placeholder="Enter your roll number"
+            placeholder="Enter your user ID"
           />
         </div>
 

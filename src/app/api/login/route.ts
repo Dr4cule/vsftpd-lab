@@ -19,15 +19,15 @@ const pool = new Pool({
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { roll_number, password } = body || {};
+    const { user_id, password } = body || {};
 
-    if (!roll_number || !password) {
+    if (!user_id || !password) {
       return NextResponse.json({ error: true, message: 'Missing required fields' }, { status: 400 });
     }
 
     const { rows } = await pool.query(
-      'SELECT id, roll_number, name, password_hash, ip_address, last_activity, created_at FROM users WHERE roll_number = $1',
-      [roll_number]
+      'SELECT user_id, name, password_hash, ip_address, last_activity, created_at FROM users WHERE user_id = $1',
+      [user_id]
     );
     if (rows.length === 0) {
       return NextResponse.json({ error: true, message: 'Invalid credentials' }, { status: 401 });
@@ -40,14 +40,14 @@ export async function POST(req: NextRequest) {
     }
 
     const ip = (req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()) || req.headers.get('x-real-ip') || '';
-    await pool.query('UPDATE users SET last_activity = NOW(), ip_address = $1 WHERE id = $2', [ip, user.id]);
+    await pool.query('UPDATE users SET last_activity = NOW(), ip_address = $1 WHERE user_id = $2', [ip, user.user_id]);
 
     // Generate JWT token
-    const token = await signToken({ id: user.id, roll_number: user.roll_number, name: user.name });
+    const token = await signToken({ user_id: user.user_id, name: user.name });
 
     // K_LOG: signin
     console.log('[LOGIN]', { 
-      roll_number, 
+      user_id, 
       ip, 
       at: new Date().toISOString(),
       tokenLength: token.length
@@ -63,6 +63,13 @@ export async function POST(req: NextRequest) {
     
     return response;
   } catch (err: any) {
+    console.error('[LOGIN_ERROR]', {
+      error: err?.message,
+      code: err?.code,
+      detail: err?.detail,
+      stack: err?.stack,
+      at: new Date().toISOString()
+    });
     const msg = err?.message || 'Login failed';
     return NextResponse.json({ error: true, message: msg }, { status: 500 });
   }

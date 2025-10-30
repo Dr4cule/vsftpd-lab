@@ -7,9 +7,10 @@ import { Trophy, Medal, Award, Crown } from 'lucide-react';
 
 interface LeaderboardEntry {
   rank: number;
-  roll_number: string;
+  user_id: string;
   name: string;
   total_score: number;
+  challenges_solved: number;
 }
 
 export default function LeaderboardPage() {
@@ -17,9 +18,9 @@ export default function LeaderboardPage() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');
-  const [user, setUser] = useState<{ roll_number: string } | null>(null);
+  const [user, setUser] = useState<{ user_id: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [rollNumberSearch, setRollNumberSearch] = useState('');
+  const [userIdSearch, setUserIdSearch] = useState('');
 
   useEffect(() => {
     async function checkAuth() {
@@ -109,10 +110,11 @@ export default function LeaderboardPage() {
     return baseStyle;
   };
 
-  // Filter leaderboard by roll number search
+  // Filter leaderboard by user ID search
   const filteredLeaderboard = leaderboard.filter(entry => 
-    rollNumberSearch === '' || 
-    entry.roll_number.toLowerCase().includes(rollNumberSearch.toLowerCase())
+    userIdSearch === '' || 
+    entry.user_id.toLowerCase().includes(userIdSearch.toLowerCase()) ||
+    entry.name.toLowerCase().includes(userIdSearch.toLowerCase())
   );
 
   return (
@@ -135,18 +137,18 @@ export default function LeaderboardPage() {
               <p className="text-gray-400 text-lg">See how you rank against other hackers in the arena</p>
             </div>
             
-            {/* Roll Number Search Bar */}
+            {/* User ID Search Bar */}
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search by roll number..."
-                value={rollNumberSearch}
-                onChange={(e) => setRollNumberSearch(e.target.value)}
+                placeholder="Search by user ID or name..."
+                value={userIdSearch}
+                onChange={(e) => setUserIdSearch(e.target.value)}
                 className="bg-gray-900 text-white border border-gray-700 rounded-lg pl-4 pr-4 py-2.5 w-64 focus:outline-none focus:border-red-600 transition-colors"
               />
-              {rollNumberSearch && (
+              {userIdSearch && (
                 <button
-                  onClick={() => setRollNumberSearch('')}
+                  onClick={() => setUserIdSearch('')}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                 >
                   ✕
@@ -177,7 +179,7 @@ export default function LeaderboardPage() {
           <div className="text-center py-12">
             <Trophy className="w-16 h-16 text-gray-600 mx-auto mb-4" />
             <h3 className="text-white text-xl font-semibold mb-2">No Results Found</h3>
-            <p className="text-gray-400">No users match the roll number "{rollNumberSearch}"</p>
+            <p className="text-gray-400">No users match the search "{userIdSearch}"</p>
           </div>
         ) : (
           <>
@@ -190,7 +192,7 @@ export default function LeaderboardPage() {
                 
                 return (
                   <div 
-                    key={actualEntry.roll_number}
+                    key={actualEntry.user_id}
                     className={`${index === 1 ? 'transform -translate-y-4' : ''}`}
                   >
                     <div className={`bg-gray-900 border ${
@@ -207,10 +209,11 @@ export default function LeaderboardPage() {
                       <h3 className="text-white font-semibold text-lg mb-1">
                         {actualEntry.name}
                       </h3>
-                      <p className="text-gray-400 text-sm mb-3">{actualEntry.roll_number}</p>
+                      <p className="text-gray-400 text-sm mb-3">{actualEntry.user_id}</p>
                       <div className="bg-black/50 rounded-lg px-4 py-2">
                         <p className="text-red-400 text-2xl font-bold">{actualEntry.total_score}</p>
                         <p className="text-gray-500 text-xs">points</p>
+                        <p className="text-gray-500 text-xs mt-1">{actualEntry.challenges_solved} solved</p>
                       </div>
                     </div>
                   </div>
@@ -231,20 +234,20 @@ export default function LeaderboardPage() {
                         Name
                       </th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                        Roll Number
+                        User ID
                       </th>
                       <th className="px-6 py-4 text-right text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                        Total Score
+                        Score / Solved
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-800">
                     {filteredLeaderboard.map((entry) => {
-                      const isCurrentUser = user?.roll_number === entry.roll_number;
+                      const isCurrentUser = user?.user_id === entry.user_id;
                       
                       return (
                         <tr 
-                          key={entry.roll_number}
+                          key={entry.user_id}
                           className={getRowStyle(entry.rank, isCurrentUser)}
                         >
                           <td className="px-6 py-4 whitespace-nowrap">
@@ -274,13 +277,18 @@ export default function LeaderboardPage() {
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="text-gray-400">{entry.roll_number}</span>
+                            <span className="text-gray-400">{entry.user_id}</span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right">
-                            <span className="text-red-400 text-lg font-semibold">
-                              {entry.total_score}
-                            </span>
-                            <span className="text-gray-500 text-sm ml-1">pts</span>
+                            <div>
+                              <span className="text-red-400 text-lg font-semibold">
+                                {entry.total_score}
+                              </span>
+                              <span className="text-gray-500 text-sm ml-1">pts</span>
+                            </div>
+                            <div className="text-gray-500 text-xs mt-1">
+                              {entry.challenges_solved} solved
+                            </div>
                           </td>
                         </tr>
                       );
@@ -294,24 +302,24 @@ export default function LeaderboardPage() {
             <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center">
                 <p className="text-gray-400 text-sm mb-2">
-                  {rollNumberSearch ? 'Filtered Results' : 'Total Participants'}
+                  {userIdSearch ? 'Filtered Results' : 'Total Participants'}
                 </p>
                 <p className="text-white text-3xl font-bold">
-                  {rollNumberSearch ? filteredLeaderboard.length : leaderboard.length}
+                  {userIdSearch ? filteredLeaderboard.length : leaderboard.length}
                 </p>
               </div>
-              {user && leaderboard.find(e => e.roll_number === user.roll_number) && (
+              {user && leaderboard.find(e => e.user_id === user.user_id) && (
                 <>
                   <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center">
                     <p className="text-gray-400 text-sm mb-2">Your Rank</p>
                     <p className="text-red-400 text-3xl font-bold">
-                      #{leaderboard.find(e => e.roll_number === user.roll_number)?.rank}
+                      #{leaderboard.find(e => e.user_id === user.user_id)?.rank}
                     </p>
                   </div>
                   <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center">
                     <p className="text-gray-400 text-sm mb-2">Your Score</p>
                     <p className="text-white text-3xl font-bold">
-                      {leaderboard.find(e => e.roll_number === user.roll_number)?.total_score}
+                      {leaderboard.find(e => e.user_id === user.user_id)?.total_score}
                     </p>
                   </div>
                 </>

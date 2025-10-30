@@ -1,65 +1,72 @@
 'use client';
 
-import { Challenge } from '../types/challenge';
+import Link from 'next/link';
 
-interface ChallengeCardProps {
-  challenge: Challenge;
+interface Lab {
+  lab_id: number;
+  lab_name: string;
+  lab_description: string;
+  lab_tags: string[];
+  level: number;
+  max_score: number;
+  created_at: string;
+  updated_at: string;
 }
 
-export function ChallengeCard({ challenge }: ChallengeCardProps) {
+interface ChallengeCardProps {
+  lab: Lab;
+}
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'Web':
-        return 'bg-blue-100 text-blue-800';
-      case 'Crypto':
-        return 'bg-purple-100 text-purple-800';
-      case 'Forensics':
-        return 'bg-orange-100 text-orange-800';
-      case 'Reverse Engineering':
-        return 'bg-pink-100 text-pink-800';
-      case 'Binary Exploitation':
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
+export function ChallengeCard({ lab }: ChallengeCardProps) {
+
+  const getDifficultyInfo = (level: number) => {
+    if (level <= 2) {
+      return { label: 'Easy', color: 'bg-green-500/10 text-green-400 border-green-500/20' };
+    } else if (level <= 4) {
+      return { label: 'Medium', color: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20' };
+    } else {
+      return { label: 'Hard', color: 'bg-red-500/10 text-red-400 border-red-500/20' };
     }
   };
 
+  const difficulty = getDifficultyInfo(lab.level);
+
+  // Truncate description if too long
+  const truncatedDescription = lab.lab_description && lab.lab_description.length > 120
+    ? lab.lab_description.substring(0, 120) + '...'
+    : lab.lab_description || 'No description available';
+
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-colors group">
-      <div className="flex items-center mb-4">
-        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(challenge.category)}`}>
-          {challenge.category}
+    <div className="bg-gradient-to-br from-gray-900 to-gray-900/50 border border-gray-800 rounded-2xl p-6 hover:border-red-500/50 transition-all duration-300 group shadow-lg hover:shadow-2xl hover:shadow-red-500/10 hover:-translate-y-1">
+      <div className="flex items-center justify-between mb-4">
+        <span className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${difficulty.color} backdrop-blur-sm`}>
+          {difficulty.label}
         </span>
+        <span className="text-gray-500 text-xs">Level {lab.level}</span>
       </div>
 
-      <h3 className="text-white text-lg font-semibold mb-2 group-hover:text-red-400 transition-colors">
-        {challenge.title}
+      <h3 className="text-white text-xl font-bold mb-3 group-hover:text-red-400 transition-colors">
+        {lab.lab_name}
       </h3>
 
-      <p className="text-gray-400 text-sm mb-4 line-clamp-2">
-        {challenge.description}
+      <p className="text-gray-400 text-sm mb-5 leading-relaxed min-h-[60px]">
+        {truncatedDescription}
       </p>
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <span className="text-red-400 font-semibold">{challenge.points} pts</span>
-          {challenge.solved && (
-            <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium">
-              Solved
-            </span>
-          )}
+      <div className="flex items-center justify-between pt-4 border-t border-gray-800">
+        <div className="flex items-center gap-2">
+          <span className="text-red-400 font-bold text-lg">{lab.max_score}</span>
+          <span className="text-gray-500 text-sm">points</span>
         </div>
 
-        <button 
-          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-          suppressHydrationWarning
-        >
-          Start Challenge
-        </button>
+        <Link href={`/challenge/${lab.lab_id}`}>
+          <button 
+            className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:shadow-red-500/20 active:scale-95"
+          >
+            Start Challenge
+          </button>
+        </Link>
       </div>
-
-
     </div>
   );
 }
