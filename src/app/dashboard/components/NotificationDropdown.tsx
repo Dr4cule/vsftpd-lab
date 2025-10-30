@@ -16,9 +16,11 @@ export function NotificationDropdown() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setMounted(true);
     fetchNotifications();
     
     // Poll for new notifications every 30 seconds
@@ -96,6 +98,11 @@ export function NotificationDropdown() {
   }
 
   function formatTime(timestamp: string) {
+    // Prevent hydration mismatch by only calculating time on client
+    if (!mounted) {
+      return '';
+    }
+    
     const date = new Date(timestamp);
     const now = new Date();
     const diff = now.getTime() - date.getTime();
