@@ -25,7 +25,7 @@ Open http://localhost:3000 to view. Root loads Dashboard directly.
 # register
 curl -s -X POST http://localhost:3000/api/register \
   -H "Content-Type: application/json" \
-  -d '{"roll_number":"r1","password":"pass1234","pin":"1234"}'
+  -d '{"roll_number":"r1","password":"pass1234","name":"John Doe"}'
 
 # login
 curl -s -X POST http://localhost:3000/api/login \

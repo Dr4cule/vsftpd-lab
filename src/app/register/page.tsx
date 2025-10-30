@@ -18,7 +18,7 @@ export default function RegisterPage() {
     const roll_number = formData.get('roll_number') as string;
     const password = formData.get('password') as string;
     const confirm_password = formData.get('confirm_password') as string;
-    const pin = formData.get('pin') as string;
+    const name = formData.get('name') as string;
 
     if (password !== confirm_password) {
       setError('Passwords do not match');
@@ -30,7 +30,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roll_number, password, pin }),
+        body: JSON.stringify({ roll_number, password, name }),
       });
 
       if (res.ok) {
@@ -113,18 +113,15 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label htmlFor="pin" className="block text-gray-200 mb-1">
-            Security PIN
+          <label htmlFor="name" className="block text-gray-200 mb-1">
+            Full Name
           </label>
           <input
-            type="password"
-            id="pin"
-            name="pin"
-            required
-            minLength={4}
-            maxLength={6}
+            type="text"
+            id="name"
+            name="name"
             className="w-full px-4 py-2 rounded bg-zinc-800 text-white border border-zinc-700 focus:border-red-500 focus:outline-none"
-            placeholder="4-6 digit PIN for challenge validation"
+            placeholder="Enter your full name (optional)"
           />
         </div>
 

@@ -22,7 +22,7 @@ async function ensureUsersTable() {
       id SERIAL PRIMARY KEY,
       roll_number VARCHAR(255) UNIQUE NOT NULL,
       password_hash VARCHAR(255) NOT NULL,
-      pin VARCHAR(255) NOT NULL,
+      name VARCHAR(255),
       ip_address VARCHAR(255),
       last_activity TIMESTAMPTZ,
       created_at TIMESTAMPTZ DEFAULT NOW()
@@ -34,9 +34,9 @@ export async function POST(req: NextRequest) {
   try {
     await ensureUsersTable();
     const body = await req.json();
-    const { roll_number, password, pin } = body || {};
+    const { roll_number, password, name } = body || {};
 
-    if (!roll_number || !password || !pin) {
+    if (!roll_number || !password) {
       return NextResponse.json({ error: true, message: 'Missing required fields' }, { status: 400 });
     }
 
@@ -46,14 +46,14 @@ export async function POST(req: NextRequest) {
     const ip = (req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()) || req.headers.get('x-real-ip') || '';
 
     const insertRes = await pool.query(
-      `INSERT INTO users (roll_number, password_hash, pin, ip_address, last_activity)
+      `INSERT INTO users (roll_number, password_hash, name, ip_address, last_activity)
        VALUES ($1, $2, $3, $4, NOW())
-       RETURNING id, roll_number, ip_address, last_activity, created_at`,
-      [roll_number, password_hash, pin, ip]
+       RETURNING id, roll_number, name, ip_address, last_activity, created_at`,
+      [roll_number, password_hash, name || null, ip]
     );
 
     const user = insertRes.rows[0];
-    const token = await signToken({ id: user.id, roll_number: user.roll_number });
+    const token = await signToken({ id: user.id, roll_number: user.roll_number, name: user.name });
 
     // Create response with redirect to dashboard
     const response = NextResponse.redirect(new URL('/dashboard', req.url), {

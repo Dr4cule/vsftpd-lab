@@ -48,7 +48,7 @@ async function initializeDatabase() {
         id SERIAL PRIMARY KEY,
         roll_number VARCHAR(255) UNIQUE NOT NULL,
         password_hash VARCHAR(255) NOT NULL,
-        pin VARCHAR(255) NOT NULL,
+        name VARCHAR(255),
         ip_address VARCHAR(255),
         last_activity TIMESTAMPTZ,
         created_at TIMESTAMPTZ DEFAULT NOW()

@@ -15,6 +15,7 @@ const JWT_EXPIRES_IN = '24h';
 interface AuthUser {
   id: number;
   roll_number: string;
+  name?: string;
 }
 
 export async function signToken(payload: AuthUser): Promise<string> {
@@ -30,6 +31,7 @@ export async function signToken(payload: AuthUser): Promise<string> {
 interface JWTPayload {
   id: number;
   roll_number: string;
+  name?: string;
   [key: string]: unknown;
 }
 
@@ -44,7 +46,8 @@ export async function verifyToken(token: string): Promise<AuthUser | null> {
     
     return {
       id: jwtPayload.id,
-      roll_number: jwtPayload.roll_number
+      roll_number: jwtPayload.roll_number,
+      name: jwtPayload.name
     };
   } catch (error) {
     return null;

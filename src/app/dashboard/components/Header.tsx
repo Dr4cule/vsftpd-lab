@@ -43,7 +43,7 @@ export function Header({ searchQuery, onSearchChange }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-12">
-            <a href="/landing" aria-label="Go to landing page" className="flex items-center gap-3">
+            <a href="/dashboard" aria-label="Go to dashboard" className="flex items-center gap-3">
               <div className="flex flex-col gap-0.5">
                 <div className="w-8 h-1 bg-red-600 rounded"></div>
                 <div className="w-8 h-1 bg-red-600 rounded"></div>
@@ -53,7 +53,7 @@ export function Header({ searchQuery, onSearchChange }: HeaderProps) {
             </a>
 
             <nav className="flex items-center gap-8">
-              <a href="/dashboard" className="text-white hover:text-gray-300 transition-colors">Dashboard</a>
+              <a href="/leaderboard" className="text-white hover:text-gray-300 transition-colors">Leaderboard</a>
               <a href="#" className="text-white hover:text-gray-300 transition-colors">Courses</a>
               <a href="#" className="text-white hover:text-gray-300 transition-colors">Challenges</a>
               <a href="#" className="text-white hover:text-gray-300 transition-colors">Community</a>
