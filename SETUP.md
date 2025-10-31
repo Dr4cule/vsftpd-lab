@@ -34,7 +34,7 @@ npm install
 
 ## Step 4: Environment Setup
 
-1. Create a file named `.env.local` with these contents:
+1. Create a file named `.env.local` in the REPO ROOT (same folder as `package.json`) with these contents. Do not move this file to `scripts/` or any subfolder:
    ```bash
    # PostgreSQL Connection
    PGHOST=localhost
@@ -53,11 +53,24 @@ npm install
 
 2. Replace `your_password_here` with your local PostgreSQL password
 
+Tip (Windows PowerShell): create from the template
+
+```
+Copy-Item .env.example .env.local
+```
+
 ## Step 5: Initialize the Database
 
-The database tables will be created automatically when the application starts. The following tables will be created:
-- `users`: For user accounts
-- `challenges`: For CTF challenges
+There are two ways to get the schema:
+
+- Automatic (on first API call): Some API routes will auto-create required tables (e.g., `users`, `points`, `notifications`) if they don't exist.
+- Scripted: Run the init script to create all core tables up front (recommended for fresh clones):
+
+```
+npm run init:db
+```
+
+If you see an error like "SASL: ... client password must be a string", it means `PGPASSWORD` is missing or empty. Ensure `.env.local` exists at the repo root and has a non-empty PGPASSWORD.
 
 ## Step 6: Start the Development Server
 

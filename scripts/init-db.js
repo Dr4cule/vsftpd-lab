@@ -1,5 +1,9 @@
 const { Pool } = require('pg');
-require('dotenv').config({ path: '.env.local' });
+const path = require('path');
+
+// Always load env from repo root (.env.local). Do NOT move this file.
+// This makes the script resilient no matter where it's executed from.
+require('dotenv').config({ path: path.resolve(__dirname, '../.env.local') });
 
 async function initializeDatabase() {
   // First, connect to default postgres database to create our database
@@ -42,13 +46,6 @@ async function initializeDatabase() {
       database: 'letushack_db'
     });
 
-    // Drop old tables with wrong schema if they exist
-    console.log('🔄 Checking for old schema tables...');
-    await appPool.query(`DROP TABLE IF EXISTS notifications CASCADE;`);
-    await appPool.query(`DROP TABLE IF EXISTS points CASCADE;`);
-    
-    console.log('📝 Creating tables with new schema...');
-
     // Create users table with user_id as primary key
     await appPool.query(`
       CREATE TABLE IF NOT EXISTS users (
@@ -58,23 +55,6 @@ async function initializeDatabase() {
         ip_address VARCHAR(255),
         last_activity TIMESTAMPTZ,
         created_at TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-
-    // Create points table with foreign key reference to users
-    await appPool.query(`
-      CREATE TABLE IF NOT EXISTS points (
-        user_id VARCHAR(50) PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
-        xl1 INT DEFAULT 0,
-        xl2 INT DEFAULT 0,
-        xl3 INT DEFAULT 0,
-        xl4 INT DEFAULT 0,
-        xl5 INT DEFAULT 0,
-        cl1 INT DEFAULT 0,
-        cl2 INT DEFAULT 0,
-        cl3 INT DEFAULT 0,
-        cl4 INT DEFAULT 0,
-        cl5 INT DEFAULT 0
       );
     `);
 
