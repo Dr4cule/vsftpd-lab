@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '../dashboard/components/Header';
-import { Trophy, Medal, Award, Crown } from 'lucide-react';
+import { Trophy, Medal, Award, Crown, RefreshCw } from 'lucide-react';
 
 interface LeaderboardEntry {
   rank: number;
@@ -17,6 +17,7 @@ export default function LeaderboardPage() {
   const router = useRouter();
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string>('');
   const [user, setUser] = useState<{ user_id: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -44,23 +45,36 @@ export default function LeaderboardPage() {
     checkAuth();
   }, [router]);
 
-  useEffect(() => {
-    async function fetchLeaderboard() {
-      try {
+  const fetchLeaderboard = async (isRefresh = false) => {
+    try {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
         setLoading(true);
-        const res = await fetch('/api/leaderboard');
-        if (!res.ok) {
-          throw new Error('Failed to fetch leaderboard');
-        }
-        const data = await res.json();
-        setLeaderboard(data.data || []);
-      } catch (err: any) {
-        setError(err.message || 'Failed to load leaderboard');
-      } finally {
-        setLoading(false);
       }
+      setError('');
+      
+      const res = await fetch('/api/leaderboard', {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
+      });
+      
+      if (!res.ok) {
+        throw new Error('Failed to fetch leaderboard');
+      }
+      const data = await res.json();
+      setLeaderboard(data.data || []);
+    } catch (err: any) {
+      setError(err.message || 'Failed to load leaderboard');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
+  };
 
+  useEffect(() => {
     if (user) {
       fetchLeaderboard();
     }
@@ -126,7 +140,7 @@ export default function LeaderboardPage() {
 
       <main className="max-w-7xl mx-auto px-6 py-12">
         <div className="mb-12">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between mb-6">
             <div>
               <div className="flex items-center gap-4 mb-3">
                 <Trophy className="w-10 h-10 text-red-600" />
@@ -156,6 +170,32 @@ export default function LeaderboardPage() {
               )}
             </div>
           </div>
+
+          {/* Refresh Button */}
+          {!loading && (
+            <div className="flex justify-end mb-6">
+              <button
+                onClick={() => fetchLeaderboard(true)}
+                disabled={refreshing}
+                className={`
+                  flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium
+                  transition-all duration-200 transform
+                  ${refreshing 
+                    ? 'bg-gray-800 text-gray-400 cursor-not-allowed' 
+                    : 'bg-red-600 text-white hover:bg-red-700 hover:scale-105 active:scale-95'
+                  }
+                  border border-gray-700 shadow-lg
+                `}
+              >
+                <RefreshCw 
+                  className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} 
+                />
+                <span className="font-semibold">
+                  {refreshing ? 'Refreshing...' : 'Refresh Leaderboard'}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
         {loading ? (
