@@ -46,33 +46,26 @@ async function initializeDatabase() {
       database: 'letushack_db'
     });
 
-    // Create users table with user_id as primary key
+    // Create users table
     await appPool.query(`
       CREATE TABLE IF NOT EXISTS users (
         user_id VARCHAR(50) PRIMARY KEY,
-        password_hash VARCHAR(255) NOT NULL,
-        name VARCHAR(255),
-        ip_address VARCHAR(255),
-        last_activity TIMESTAMPTZ,
-        created_at TIMESTAMPTZ DEFAULT NOW()
+        username VARCHAR(255) NOT NULL,
+        password_hash TEXT NOT NULL,
+        email VARCHAR(255),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
 
     // Create notifications table
     await appPool.query(`
       CREATE TABLE IF NOT EXISTS notifications (
-        id SERIAL PRIMARY KEY,
-        user_id VARCHAR(50) REFERENCES users(user_id) ON DELETE CASCADE,
+        notification_id SERIAL PRIMARY KEY,
+        user_id VARCHAR(50) REFERENCES users(user_id),
         message TEXT NOT NULL,
-        type VARCHAR(50) DEFAULT 'info',
-        is_read BOOLEAN DEFAULT false,
-        created_at TIMESTAMPTZ DEFAULT NOW()
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        read BOOLEAN DEFAULT FALSE
       );
-    `);
-
-    // Create index for faster queries on user notifications
-    await appPool.query(`
-      CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id);
     `);
 
     // Create labs table
@@ -89,25 +82,16 @@ async function initializeDatabase() {
       );
     `);
 
-    // Create lab_scores table for tracking individual challenge scores
+    // Create lab_scores table
     await appPool.query(`
       CREATE TABLE IF NOT EXISTS lab_scores (
         score_id SERIAL PRIMARY KEY,
-        user_id VARCHAR(50) NOT NULL,
-        lab_id INT NOT NULL,
+        user_id VARCHAR(50) NOT NULL REFERENCES users(user_id),
+        lab_id INT NOT NULL REFERENCES labs(lab_id),
         score INT DEFAULT 0,
         solved BOOLEAN DEFAULT FALSE,
-        submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-        FOREIGN KEY (lab_id) REFERENCES labs(lab_id) ON DELETE CASCADE,
-        UNIQUE(user_id, lab_id)
+        submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
-    `);
-
-    // Create indexes for lab_scores
-    await appPool.query(`
-      CREATE INDEX IF NOT EXISTS idx_lab_scores_user_id ON lab_scores(user_id);
-      CREATE INDEX IF NOT EXISTS idx_lab_scores_lab_id ON lab_scores(lab_id);
     `);
 
     console.log('✅ Tables created successfully');
