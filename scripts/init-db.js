@@ -49,24 +49,30 @@ async function initializeDatabase() {
     // Create users table
     await appPool.query(`
       CREATE TABLE IF NOT EXISTS users (
-        user_id VARCHAR(50) PRIMARY KEY,
-        username VARCHAR(255) NOT NULL,
-        password_hash TEXT NOT NULL,
-        email VARCHAR(255),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        id SERIAL PRIMARY KEY,
+        user_id VARCHAR(255) UNIQUE NOT NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        ip_address VARCHAR(255),
+        last_activity TIMESTAMP WITH TIME ZONE,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        name VARCHAR(255)
       );
     `);
+    console.log('✅ users table created successfully (or already exists)');
 
     // Create notifications table
     await appPool.query(`
       CREATE TABLE IF NOT EXISTS notifications (
-        notification_id SERIAL PRIMARY KEY,
-        user_id VARCHAR(50) REFERENCES users(user_id),
+        id SERIAL PRIMARY KEY,
+        user_id VARCHAR(50) NOT NULL,
         message TEXT NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        read BOOLEAN DEFAULT FALSE
+        type VARCHAR(50) DEFAULT 'info',
+        is_read BOOLEAN DEFAULT FALSE,
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
       );
     `);
+    console.log('✅ notifications table created successfully (or already exists)');
 
     // Create labs table
     await appPool.query(`
@@ -77,24 +83,28 @@ async function initializeDatabase() {
         lab_tags TEXT[],
         level INT,
         max_score INT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    console.log('✅ labs table created successfully (or already exists)');
 
     // Create lab_scores table
     await appPool.query(`
       CREATE TABLE IF NOT EXISTS lab_scores (
         score_id SERIAL PRIMARY KEY,
-        user_id VARCHAR(50) NOT NULL REFERENCES users(user_id),
-        lab_id INT NOT NULL REFERENCES labs(lab_id),
+        user_id VARCHAR(50) NOT NULL,
+        lab_id INT NOT NULL,
         score INT DEFAULT 0,
         solved BOOLEAN DEFAULT FALSE,
-        submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        submitted_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+        FOREIGN KEY (lab_id) REFERENCES labs(lab_id) ON DELETE CASCADE
       );
     `);
+    console.log('✅ lab_scores table created successfully (or already exists)');
 
-    console.log('✅ Tables created successfully');
+    console.log('✅ All tables initialized successfully');
     await appPool.end();
   } catch (err) {
     console.error('❌ Database initialization failed:', err);
