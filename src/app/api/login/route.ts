@@ -53,10 +53,12 @@ export async function POST(req: NextRequest) {
       tokenLength: token.length
     });
     
-    // Create response with redirect to dashboard
-    const response = NextResponse.redirect(new URL('/dashboard', req.url), {
-      status: 303  // See Other
-    });
+    // Return JSON response instead of redirect so the cookie is properly sent
+    // The client will handle the redirect after receiving the response
+    const response = NextResponse.json({ 
+      success: true, 
+      redirect: '/dashboard' 
+    }, { status: 200 });
     
     // Set the auth cookie using our centralized auth utility
     setAuthCookie(response, token);

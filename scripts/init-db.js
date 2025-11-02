@@ -8,9 +8,9 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env.local') });
 async function initializeDatabase() {
   // First, connect to default postgres database to create our database
   const rootPool = new Pool({
-    host: process.env.PGHOST || 'localhost',
-    port: parseInt(process.env.PGPORT || '5432'),
-    user: process.env.PGUSER || 'postgres',
+    host: process.env.PGHOST,
+    port: process.env.PGPORT ? parseInt(process.env.PGPORT, 10) : undefined,
+    user: process.env.PGUSER,
     password: process.env.PGPASSWORD,
     database: 'postgres' // Connect to default database first
   });
@@ -39,9 +39,9 @@ async function initializeDatabase() {
 
     // Now connect to our database to create tables
     const appPool = new Pool({
-      host: process.env.PGHOST || 'localhost',
-      port: parseInt(process.env.PGPORT || '5432'),
-      user: process.env.PGUSER || 'postgres',
+      host: process.env.PGHOST,
+      port: process.env.PGPORT ? parseInt(process.env.PGPORT, 10) : undefined,
+      user: process.env.PGUSER,
       password: process.env.PGPASSWORD,
       database: 'letushack_db'
     });

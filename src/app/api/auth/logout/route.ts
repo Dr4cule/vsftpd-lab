@@ -6,10 +6,12 @@ import type { NextRequest } from 'next/server';
 import { clearAuthCookie } from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
-  // Create response with redirect to login
-  const response = NextResponse.redirect(new URL('/login', req.url), {
-    status: 303 // See Other
-  });
+  // Return JSON response instead of redirect so the cookie is properly cleared
+  // The client will handle the redirect after receiving the response
+  const response = NextResponse.json({ 
+    success: true, 
+    redirect: '/login' 
+  }, { status: 200 });
   
   // Clear the auth cookie
   clearAuthCookie(response);

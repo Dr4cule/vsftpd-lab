@@ -27,11 +27,12 @@ export default function LoginPage() {
       });
 
       if (res.ok) {
-        if (res.redirected) {
-          // Follow the redirect from the server
-          window.location.href = res.url;
+        // Parse JSON response to get redirect URL
+        const data = await res.json();
+        if (data.success && data.redirect) {
+          window.location.href = data.redirect;
         } else {
-          // If no redirect, go to dashboard
+          // Fallback to dashboard
           window.location.href = '/dashboard';
         }
         return;

@@ -35,8 +35,10 @@ export async function middleware(request: NextRequest) {
     if (['/login', '/register'].includes(pathname)) {
       const user = await getAuthUser(request);
       if (user) {
-        // Already logged in - redirect to dashboard
-        return NextResponse.redirect(new URL('/dashboard', request.url));
+        // Already logged in - build absolute URL from the incoming request's origin
+        // so middleware receives a valid absolute redirect while preserving the
+        // client's host (IP/hostname) instead of forcing 'localhost'.
+        return NextResponse.redirect(new URL('/dashboard', request.nextUrl.origin));
       }
     }
     return NextResponse.next();
@@ -45,7 +47,9 @@ export async function middleware(request: NextRequest) {
   // If trying to access root path /, redirect to dashboard if authenticated, login otherwise
   if (pathname === '/') {
     const user = await getAuthUser(request);
-    return NextResponse.redirect(new URL(user ? '/dashboard' : '/login', request.url));
+    // Build an absolute redirect URL from the request origin to satisfy
+    // middleware requirements while keeping the client's origin.
+    return NextResponse.redirect(new URL(user ? '/dashboard' : '/login', request.nextUrl.origin));
   }
 
   // All other routes require authentication

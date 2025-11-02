@@ -108,11 +108,13 @@ export async function requireAuth(req: NextRequest): Promise<{ user: AuthUser | 
   const user = await getAuthUser(req);
   
   if (!user) {
-    const url = new URL('/login', req.url);
-    url.searchParams.set('from', req.nextUrl.pathname);
-    return { 
+    // Build an absolute redirect from the request origin so this function
+    // can be safely used from middleware (which requires absolute URLs)
+    const from = encodeURIComponent(req.nextUrl.pathname || '/');
+    const redirectUrl = new URL(`/login?from=${from}`, req.nextUrl.origin);
+    return {
       user: null,
-      redirect: NextResponse.redirect(url)
+      redirect: NextResponse.redirect(redirectUrl)
     };
   }
 

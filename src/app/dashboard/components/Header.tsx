@@ -31,8 +31,14 @@ export function Header({ searchQuery, onSearchChange }: HeaderProps) {
         method: 'POST'
       });
       if (res.ok) {
-        // The server will handle redirecting to login
-        router.replace('/login');
+        // Parse JSON response to get redirect URL
+        const data = await res.json();
+        if (data.success && data.redirect) {
+          window.location.href = data.redirect;
+        } else {
+          // Fallback to login page
+          window.location.href = '/login';
+        }
       }
     } catch (error) {
       console.error('Logout failed:', error);
