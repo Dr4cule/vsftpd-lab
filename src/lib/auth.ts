@@ -78,11 +78,31 @@ export async function getAuthUser(req: NextRequest): Promise<AuthUser | null> {
   return user;
 }
 
-export function setAuthCookie(response: NextResponse, token: string): void {
+export function setAuthCookie(response: NextResponse, token: string, req?: NextRequest): void {
+  // Determine if the incoming request used HTTPS. Prefer the actual request URL,
+  // then x-forwarded-proto header, then nextUrl.protocol. This prevents setting
+  // `secure` on plain HTTP (e.g., LAN IP in dev or next start).
+  let isHttps = false;
+  let detectedProtocol = '';
+
+  if (req) {
+    try {
+      detectedProtocol = new URL(req.url).protocol.replace(':', '').toLowerCase();
+    } catch {}
+    if (!detectedProtocol) {
+      const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+      detectedProtocol = forwardedProto || req.nextUrl.protocol.replace(':', '').toLowerCase();
+    }
+    isHttps = detectedProtocol === 'https';
+  } else {
+    // Fallback to NODE_ENV only if request is not available
+    isHttps = process.env.NODE_ENV === 'production';
+  }
+
   response.cookies.set(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    secure: isHttps,
+    sameSite: 'lax', // lax works well for auth flows across redirects and form posts
     path: '/',
     maxAge: 60 * 60 * 24, // 24 hours
   });
@@ -90,8 +110,9 @@ export function setAuthCookie(response: NextResponse, token: string): void {
   // Log cookie set
   console.log('[COOKIE_SET]', {
     at: new Date().toISOString(),
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax'
+    secure: isHttps,
+    sameSite: 'lax',
+    protocol: detectedProtocol || (process.env.NODE_ENV === 'production' ? 'https?' : 'http?')
   });
 }
 

@@ -103,8 +103,8 @@ export async function POST(req: NextRequest) {
       redirect: '/dashboard' 
     }, { status: 200 });
     
-    // Set JWT token using our centralized auth utility
-    setAuthCookie(response, token);
+  // Set JWT token using our centralized auth utility (derive secure from request)
+  setAuthCookie(response, token, req);
     
     // Log the registration and cookie setting
     console.log('[REGISTER]', { 

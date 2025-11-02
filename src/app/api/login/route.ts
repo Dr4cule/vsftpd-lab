@@ -60,8 +60,8 @@ export async function POST(req: NextRequest) {
       redirect: '/dashboard' 
     }, { status: 200 });
     
-    // Set the auth cookie using our centralized auth utility
-    setAuthCookie(response, token);
+  // Set the auth cookie using our centralized auth utility (derive secure from request)
+  setAuthCookie(response, token, req);
     
     return response;
   } catch (err: any) {
