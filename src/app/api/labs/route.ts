@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server';
 import { Pool } from 'pg';
 
 const pool = new Pool({
-  host: process.env.PGHOST || 'localhost',
-  port: parseInt(process.env.PGPORT || '5432'),
-  user: process.env.PGUSER || 'postgres',
+  host: process.env.PGHOST,
+  port: process.env.PGPORT ? parseInt(process.env.PGPORT, 10) : undefined,
+  user: process.env.PGUSER,
   password: process.env.PGPASSWORD,
-  database: 'letushack_db'
+  database: process.env.PGDATABASE,
 });
 
 export async function GET() {

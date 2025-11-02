@@ -61,6 +61,32 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Letushack",
   description: "Letushack platform",
+  // If you add `src/app/icon.png` (512x512), Next.js will auto-generate favicons.
+  // These fallbacks let you also drop files in /public when preferred.
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "Letushack",
+    description: "Letushack platform",
+    type: "website",
+    images: [
+      {
+        url: "/og-banner.png",
+        width: 1200,
+        height: 630,
+        alt: "Letushack banner",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Letushack",
+    description: "Letushack platform",
+    images: ["/og-banner.png"],
+  },
 };
 
 export default function RootLayout({

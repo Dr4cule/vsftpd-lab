@@ -52,9 +52,14 @@ export function NotificationDropdown() {
         const data = await res.json();
         setNotifications(data.notifications || []);
         setUnreadCount(data.unread_count || 0);
+      } else if (res.status === 401) {
+        // User is not authenticated, redirect to login
+        console.warn('Not authenticated, redirecting to login...');
+        window.location.href = '/login';
       }
     } catch (err) {
       console.error('Failed to fetch notifications:', err);
+      // Silently fail - don't break the UI
     }
   }
 

@@ -86,25 +86,25 @@ export default function DashboardPage() {
         onSearchChange={setSearchQuery} 
       />
 
-      <main className="max-w-7xl mx-auto px-6 py-12">
-        <div className="mb-12">
-          <h1 className="text-white text-4xl font-bold mb-3">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="mb-8 sm:mb-12">
+          <h1 className="text-white text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 sm:mb-3">
             Welcome back, {user?.name ?? user?.user_id ?? 'User'}
           </h1>
-          <p className="text-gray-400 text-lg">Ready to test your skills in the arena?</p>
+          <p className="text-gray-400 text-base sm:text-lg">Ready to test your skills in the arena?</p>
         </div>
 
-        <div className="mb-8">
-          <h2 className="text-white text-2xl font-semibold">Available CTF Challenges</h2>
+        <div className="mb-6 sm:mb-8">
+          <h2 className="text-white text-xl sm:text-2xl font-semibold">Available CTF Challenges</h2>
         </div>
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="text-gray-400 text-xl">Loading challenges...</div>
+            <div className="text-gray-400 text-lg sm:text-xl">Loading challenges...</div>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {filteredLabs.map((lab) => (
                 <ChallengeCard key={lab.lab_id} lab={lab} />
               ))}
@@ -112,9 +112,9 @@ export default function DashboardPage() {
 
             {filteredLabs.length === 0 && (
               <div className="text-center py-12">
-                <div className="text-gray-400 text-6xl mb-4">🔍</div>
-                <h3 className="text-white text-xl font-semibold mb-2">No challenges found</h3>
-                <p className="text-gray-400">Try adjusting your search or check back later for new challenges.</p>
+                <div className="text-gray-400 text-4xl sm:text-6xl mb-4">🔍</div>
+                <h3 className="text-white text-lg sm:text-xl font-semibold mb-2">No challenges found</h3>
+                <p className="text-gray-400 text-sm sm:text-base px-4">Try adjusting your search or check back later for new challenges.</p>
               </div>
             )}
           </>

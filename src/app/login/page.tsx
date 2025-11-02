@@ -54,7 +54,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout title="Login to CTF Platform">
+    <AuthLayout title="Login to Let Us Hack">
       {error && (
         <div className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-2 rounded mb-4">
           {error}
@@ -101,11 +101,19 @@ export default function LoginPage() {
         </button>
       </form>
 
+      {/* REGISTRATION_LINK_DISABLED_TEMPORARILY
+          ROLLBACK_INSTRUCTIONS: Uncomment the paragraph below to restore registration link */}
+      {/*
       <p className="mt-4 text-gray-400 text-sm text-center">
         Don&apos;t have an account?{' '}
         <a href="/register" className="text-red-400 hover:text-red-300">
           Register here
         </a>
+      </p>
+      */}
+      
+      <p className="mt-4 text-gray-400 text-sm text-center">
+        Registration is currently disabled. Contact an administrator for access.
       </p>
     </AuthLayout>
   );

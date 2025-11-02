@@ -15,9 +15,9 @@ const PUBLIC_FILES = [
 
 const PUBLIC_ROUTES = new Set([
   '/login',
-  '/register',
+  '/register',        // REGISTRATION_DISABLED: Route remains public but redirects to login (see register/page.tsx)
   '/api/login',
-  '/api/register',
+  '/api/register',    // REGISTRATION_DISABLED: API returns 403 (see api/register/route.ts)
   '/api/auth/check'
 ]);
 
@@ -32,6 +32,7 @@ export async function middleware(request: NextRequest) {
   // Allow public API routes
   if (PUBLIC_ROUTES.has(pathname)) {
     // Special handling for login/register pages when already authenticated
+    // NOTE: /register is disabled but handled at page level (redirects to /login)
     if (['/login', '/register'].includes(pathname)) {
       const user = await getAuthUser(request);
       if (user) {

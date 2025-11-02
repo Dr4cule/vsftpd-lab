@@ -1,10 +1,27 @@
+/* REGISTRATION_DISABLED_TEMPORARILY
+   REASON: Registration is temporarily disabled for platform maintenance.
+   ROLLBACK_INSTRUCTIONS:
+     1. Remove the redirect statement below
+     2. Uncomment the original RegisterPage function
+     3. Remove this comment block
+*/
+'use client';
+
+import { redirect } from 'next/navigation';
+
+export default function RegisterPage() {
+  // Registration temporarily disabled - redirect to login
+  redirect('/login');
+}
+
+/* ORIGINAL_REGISTER_PAGE - Uncomment to re-enable registration
 'use client';
 
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthLayout } from '../components/AuthLayout';
 
-export default function RegisterPage() {
+export default function RegisterPage_DISABLED() {
   const router = useRouter();
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState(false);
@@ -146,3 +163,4 @@ export default function RegisterPage() {
     </AuthLayout>
   );
 }
+END_ORIGINAL_REGISTER_PAGE */

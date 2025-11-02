@@ -3,11 +3,11 @@ import { Pool } from 'pg';
 import { getAuthUser } from '@/lib/auth';
 
 const pool = new Pool({
-  host: process.env.PGHOST || 'localhost',
-  port: parseInt(process.env.PGPORT || '5432'),
-  user: process.env.PGUSER || 'postgres',
+  host: process.env.PGHOST,
+  port: process.env.PGPORT ? parseInt(process.env.PGPORT, 10) : undefined,
+  user: process.env.PGUSER,
   password: process.env.PGPASSWORD,
-  database: process.env.PGDATABASE || 'letushack_db',
+  database: process.env.PGDATABASE,
 });
 
 // GET - Fetch user notifications

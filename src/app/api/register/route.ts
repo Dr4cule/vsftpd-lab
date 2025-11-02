@@ -1,5 +1,27 @@
+/* REGISTRATION_API_DISABLED_TEMPORARILY
+   REASON: Registration is temporarily disabled for platform maintenance.
+   ROLLBACK_INSTRUCTIONS:
+     1. Comment out the disabled POST function below (lines starting with "export async function POST")
+     2. Uncomment the original POST function (marked with POST_DISABLED)
+     3. Remove this comment block and the DISABLED_ORIGINAL_REGISTER_API comment block at the bottom
+*/
+
+import { NextRequest, NextResponse } from 'next/server';
+
+// Return 403 Forbidden for registration attempts
+export async function POST(req: NextRequest) {
+  return NextResponse.json(
+    { 
+      error: true, 
+      message: 'Registration is currently disabled. Please contact an administrator.' 
+    }, 
+    { status: 403 }
+  );
+}
+
+/* DISABLED_ORIGINAL_REGISTER_API - Uncomment to re-enable registration
 /* AUTH_LOCAL_POSTGRES (REGISTER) - TEMPORARY
-   ROLLBACK_INSTRUCTIONS: When restoring Supabase/StackAuth, revert to original register handler and remove this file. */
+   ROLLBACK_INSTRUCTIONS: When restoring Supabase/StackAuth, revert to original register handler and remove this file. *-/
 // LOCAL_JWT_AUTH_TEMP (for local testing)
 // ROLLBACK_INSTRUCTIONS: Remove or comment this module and re-enable supabase/session code.
 
@@ -16,7 +38,7 @@ const pool = new Pool({
   database: process.env.PGDATABASE || 'letushack_db',
 });
 
-async function ensureUsersTable() {
+async function ensureUsersTable_DISABLED() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       user_id VARCHAR(50) PRIMARY KEY,
@@ -62,9 +84,9 @@ async function ensureUsersTable() {
   `);
 }
 
-export async function POST(req: NextRequest) {
+export async function POST_DISABLED(req: NextRequest) {
   try {
-    await ensureUsersTable();
+    await ensureUsersTable_DISABLED();
     const body = await req.json();
     const { user_id, password, name } = body || {};
 
@@ -131,5 +153,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: true, message: msg }, { status: 500 });
   }
 }
-
+END_DISABLED_ORIGINAL_REGISTER_API */
 
