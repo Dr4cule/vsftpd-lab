@@ -4,7 +4,7 @@
 
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { requireAuth, getAuthUser } from '@/lib/auth'
+import { requireAuth, getAuthUser, validateSession, clearAuthCookie } from '@/lib/auth'
 
 // These routes should remain accessible without authentication
 const PUBLIC_FILES = [
@@ -13,12 +13,20 @@ const PUBLIC_FILES = [
   '/static'     // Static files
 ];
 
+// Allow common static asset file extensions from /public without auth
+const PUBLIC_FILE_EXTENSIONS = new Set([
+  '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp',
+  '.txt', '.xml', '.json', '.map', '.css', '.js',
+  '.woff', '.woff2', '.ttf', '.eot'
+]);
+
 const PUBLIC_ROUTES = new Set([
   '/login',
   '/register',        // REGISTRATION_DISABLED: Route remains public but redirects to login (see register/page.tsx)
   '/api/login',
   '/api/register',    // REGISTRATION_DISABLED: API returns 403 (see api/register/route.ts)
-  '/api/auth/check'
+  '/api/auth/check',
+  '/api/auth/validate-session'  // Internal route for session validation (called by middleware)
 ]);
 
 export async function middleware(request: NextRequest) {
@@ -27,6 +35,14 @@ export async function middleware(request: NextRequest) {
   // Allow Next.js assets and static files
   if (PUBLIC_FILES.some(route => pathname.startsWith(route))) {
     return NextResponse.next();
+  }
+
+  // Allow direct access to public assets by common file extensions
+  const lowerPath = pathname.toLowerCase();
+  for (const ext of PUBLIC_FILE_EXTENSIONS) {
+    if (lowerPath.endsWith(ext)) {
+      return NextResponse.next();
+    }
   }
 
   // Allow public API routes
@@ -57,7 +73,25 @@ export async function middleware(request: NextRequest) {
   const { user, redirect } = await requireAuth(request);
   if (redirect) return redirect;
 
-  // User is authenticated, allow access
+  // Validate session token to ensure user hasn't logged in elsewhere
+  if (user) {
+    const isValidSession = await validateSession(user, request);
+    if (!isValidSession) {
+      // Session invalidated (user logged in on another device)
+      // Clear cookie and redirect to login with message
+      const loginUrl = new URL('/login?session_expired=1', request.nextUrl.origin);
+      const response = NextResponse.redirect(loginUrl);
+      clearAuthCookie(response);
+      console.log('[SESSION_EXPIRED]', { 
+        userId: user.user_id, 
+        path: pathname,
+        at: new Date().toISOString() 
+      });
+      return response;
+    }
+  }
+
+  // User is authenticated and session is valid, allow access
   return NextResponse.next();
 }
 

@@ -15,6 +15,7 @@ const JWT_EXPIRES_IN = '24h';
 interface AuthUser {
   user_id: string;
   name?: string;
+  session_token?: string;
 }
 
 export async function signToken(payload: AuthUser): Promise<string> {
@@ -30,6 +31,7 @@ export async function signToken(payload: AuthUser): Promise<string> {
 interface JWTPayload {
   user_id: string;
   name?: string;
+  session_token?: string;
   [key: string]: unknown;
 }
 
@@ -44,7 +46,8 @@ export async function verifyToken(token: string): Promise<AuthUser | null> {
     
     return {
       user_id: jwtPayload.user_id,
-      name: jwtPayload.name
+      name: jwtPayload.name,
+      session_token: jwtPayload.session_token
     };
   } catch (error) {
     return null;
@@ -76,6 +79,54 @@ export async function getAuthUser(req: NextRequest): Promise<AuthUser | null> {
   }
   
   return user;
+}
+
+/**
+ * Validate session token against database
+ * Returns true if session is valid, false if user logged in on another device
+ * 
+ * Note: This uses fetch to call an API route because middleware runs in Edge Runtime
+ * which doesn't support direct database connections
+ */
+export async function validateSession(user: AuthUser, request: NextRequest): Promise<boolean> {
+  try {
+    // Call internal API route to validate session
+    // Build absolute URL from request origin for Edge Runtime compatibility
+    const validateUrl = new URL('/api/auth/validate-session', request.nextUrl.origin);
+    
+    const response = await fetch(validateUrl.toString(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-internal-call': 'true',
+      },
+      body: JSON.stringify({
+        user_id: user.user_id,
+        session_token: user.session_token
+      })
+    });
+    
+    if (!response.ok) {
+      console.log('[SESSION_INVALID]', { reason: 'api_error', userId: user.user_id, status: response.status });
+      return false;
+    }
+    
+    const data = await response.json();
+    
+    if (data.valid) {
+      console.log('[SESSION_VALID]', { userId: user.user_id });
+      return true;
+    } else {
+      console.log('[SESSION_INVALID]', { 
+        reason: data.reason || 'unknown', 
+        userId: user.user_id
+      });
+      return false;
+    }
+  } catch (error) {
+    console.error('[SESSION_VALIDATION_ERROR]', error);
+    return false;
+  }
 }
 
 export function setAuthCookie(response: NextResponse, token: string, req?: NextRequest): void {

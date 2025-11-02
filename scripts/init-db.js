@@ -6,32 +6,41 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env.local') });
 
 async function initializeDatabase() {
+  // Resolve database name from env (no hard-coded defaults)
+  const DB_NAME = process.env.PGDATABASE;
+  const ROOT_DB = process.env.PGROOTDATABASE || 'postgres';
+  if (!DB_NAME) {
+    console.error('❌ PGDATABASE is not set in .env.local. Please set it to your app database name.');
+    process.exit(1);
+  }
   // First, connect to default postgres database to create our database
   const rootPool = new Pool({
     host: process.env.PGHOST,
     port: process.env.PGPORT ? parseInt(process.env.PGPORT, 10) : undefined,
     user: process.env.PGUSER,
     password: process.env.PGPASSWORD,
-    database: 'postgres' // Connect to default database first
+    database: ROOT_DB // Connect to default/root database first
   });
 
   try {
     // Check if database exists
-    const { rows } = await rootPool.query(`
-      SELECT datname FROM pg_database WHERE datname = 'letushack_db'
-    `);
+    const { rows } = await rootPool.query(
+      `SELECT datname FROM pg_database WHERE datname = $1`,
+      [DB_NAME]
+    );
     
     if (rows.length === 0) {
       // Disconnect all other clients first
-      await rootPool.query(`
-        SELECT pg_terminate_backend(pg_stat_activity.pid)
-        FROM pg_stat_activity
-        WHERE pg_stat_activity.datname = 'letushack_db'
-        AND pid <> pg_backend_pid();
-      `);
+      await rootPool.query(
+        `SELECT pg_terminate_backend(pg_stat_activity.pid)
+         FROM pg_stat_activity
+         WHERE pg_stat_activity.datname = $1
+         AND pid <> pg_backend_pid();`,
+        [DB_NAME]
+      );
       
       // Create the database
-      await rootPool.query('CREATE DATABASE letushack_db');
+      await rootPool.query(`CREATE DATABASE ${DB_NAME}`);
     }
     
     console.log('✅ Database checked/created successfully');
@@ -43,7 +52,7 @@ async function initializeDatabase() {
       port: process.env.PGPORT ? parseInt(process.env.PGPORT, 10) : undefined,
       user: process.env.PGUSER,
       password: process.env.PGPASSWORD,
-      database: 'letushack_db'
+      database: DB_NAME
     });
 
     // Create users table
@@ -55,8 +64,21 @@ async function initializeDatabase() {
         ip_address VARCHAR(255),
         last_activity TIMESTAMP WITH TIME ZONE,
         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-        name VARCHAR(255)
+        name VARCHAR(255),
+        session_token VARCHAR(255)
       );
+    `);
+    // Ensure session_token column exists (idempotent for older DBs)
+    await appPool.query(`
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'users' AND column_name = 'session_token'
+        ) THEN
+          ALTER TABLE users ADD COLUMN session_token VARCHAR(255);
+        END IF;
+      END$$;
     `);
     console.log('✅ users table created successfully (or already exists)');
 
@@ -103,6 +125,24 @@ async function initializeDatabase() {
       );
     `);
     console.log('✅ lab_scores table created successfully (or already exists)');
+
+    // Create points table (used by points API and leaderboard)
+    await appPool.query(`
+      CREATE TABLE IF NOT EXISTS points (
+        user_id VARCHAR(50) PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+        xl1 INT DEFAULT 0,
+        xl2 INT DEFAULT 0,
+        xl3 INT DEFAULT 0,
+        xl4 INT DEFAULT 0,
+        xl5 INT DEFAULT 0,
+        cl1 INT DEFAULT 0,
+        cl2 INT DEFAULT 0,
+        cl3 INT DEFAULT 0,
+        cl4 INT DEFAULT 0,
+        cl5 INT DEFAULT 0
+      );
+    `);
+    console.log('✅ points table created successfully (or already exists)');
 
     console.log('✅ All tables initialized successfully');
     await appPool.end();

@@ -5,16 +5,9 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { Pool } from 'pg';
 import { signToken, setAuthCookie } from '@/lib/auth';
-
-const pool = new Pool({
-  host: process.env.PGHOST || 'localhost',
-  port: parseInt(process.env.PGPORT || '5432'),
-  user: process.env.PGUSER || 'postgres',
-  password: process.env.PGPASSWORD,
-  database: process.env.PGDATABASE || 'letushack_db',
-});
+import { pool } from '@/lib/db';
+import crypto from 'crypto';
 
 export async function POST(req: NextRequest) {
   try {
@@ -39,11 +32,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: true, message: 'Invalid credentials' }, { status: 401 });
     }
 
+    // Generate unique session token for this login
+    const sessionToken = crypto.randomBytes(32).toString('hex');
+    
     const ip = (req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()) || req.headers.get('x-real-ip') || '';
-    await pool.query('UPDATE users SET last_activity = NOW(), ip_address = $1 WHERE user_id = $2', [ip, user.user_id]);
+    
+    // Update user with new session token (invalidates all other sessions)
+    await pool.query(
+      'UPDATE users SET last_activity = NOW(), ip_address = $1, session_token = $2 WHERE user_id = $3', 
+      [ip, sessionToken, user.user_id]
+    );
 
-    // Generate JWT token
-    const token = await signToken({ user_id: user.user_id, name: user.name });
+    // Generate JWT token with session_token included
+    const token = await signToken({ 
+      user_id: user.user_id, 
+      name: user.name,
+      session_token: sessionToken
+    });
 
     // K_LOG: signin
     console.log('[LOGIN]', { 

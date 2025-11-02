@@ -58,13 +58,27 @@ async function ensureTables() {
   
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
-      user_id VARCHAR(50) PRIMARY KEY,
+      id SERIAL PRIMARY KEY,
+      user_id VARCHAR(255) UNIQUE NOT NULL,
       password_hash VARCHAR(255) NOT NULL,
-      name VARCHAR(255),
       ip_address VARCHAR(255),
       last_activity TIMESTAMPTZ,
-      created_at TIMESTAMPTZ DEFAULT NOW()
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      name VARCHAR(255),
+      session_token VARCHAR(255)
     );
+  `);
+  // Ensure session_token column exists for older databases
+  await pool.query(`
+    DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'users' AND column_name = 'session_token'
+      ) THEN
+        ALTER TABLE users ADD COLUMN session_token VARCHAR(255);
+      END IF;
+    END$$;
   `);
   
   await pool.query(`
