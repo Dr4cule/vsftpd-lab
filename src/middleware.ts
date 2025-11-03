@@ -92,7 +92,12 @@ export async function middleware(request: NextRequest) {
   }
 
   // User is authenticated and session is valid, allow access
-  return NextResponse.next();
+  // Add cache control headers to prevent browser caching of protected pages
+  const response = NextResponse.next();
+  response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  response.headers.set('Pragma', 'no-cache');
+  response.headers.set('Expires', '0');
+  return response;
 }
 
 // Apply middleware to all routes

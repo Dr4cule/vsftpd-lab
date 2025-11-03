@@ -28,10 +28,25 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Prevent browser back/forward cache from showing this page after logout
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        // Page was loaded from browser cache, force reload to check auth
+        window.location.reload();
+      }
+    };
+    
+    window.addEventListener('pageshow', handlePageShow);
+    
     // Use the auth check endpoint instead of manual cookie parsing
     async function checkAuth() {
       try {
-        const res = await fetch('/api/auth/check');
+        const res = await fetch('/api/auth/check', {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache',
+          },
+        });
         if (!res.ok) {
           throw new Error('Authentication check failed');
         }
@@ -48,6 +63,10 @@ export default function DashboardPage() {
     }
 
     checkAuth();
+    
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+    };
   }, [router]);
 
   useEffect(() => {

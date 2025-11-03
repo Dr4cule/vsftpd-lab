@@ -34,15 +34,25 @@ export function Header({ searchQuery, onSearchChange }: HeaderProps) {
       if (res.ok) {
         // Parse JSON response to get redirect URL
         const data = await res.json();
+        
+        // Clear any cached data
+        if ('caches' in window) {
+          caches.keys().then(names => {
+            names.forEach(name => caches.delete(name));
+          });
+        }
+        
+        // Force navigation without allowing back button
         if (data.success && data.redirect) {
-          window.location.href = data.redirect;
+          window.location.replace(data.redirect);
         } else {
           // Fallback to login page
-          window.location.href = '/login';
+          window.location.replace('/login');
         }
       }
     } catch (error) {
       console.error('Logout failed:', error);
+      window.location.replace('/login');
     }
   };
 
